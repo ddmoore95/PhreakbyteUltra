@@ -1,4 +1,4 @@
-# Phreakbyte Console — Android app
+# Phreakbyte — Android app
 
 Standalone Android wrapper around the web console in `../Web`. Everything
 (HTML/JS, fonts) is bundled in the APK and served locally; the app declares
@@ -7,7 +7,7 @@ Standalone Android wrapper around the web console in `../Web`. Everything
 on top of a native BLE bridge (`PhreakBle.java`, Nordic UART). It also maps
 file downloads to `Downloads/`, plus wake-lock and vibrate.
 
-Prebuilt: `dist/PhreakbyteConsole.apk` (minSdk 24, signed with the debug key —
+Prebuilt: `dist/Phreakbyte.apk` (minSdk 24, signed with the debug key —
 sideload it; re-sign with your own key for distribution).
 
 ## Build

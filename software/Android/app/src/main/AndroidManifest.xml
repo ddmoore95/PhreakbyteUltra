@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Deliberately no INTERNET permission: the app is fully offline. -->
     <application
-        android:label="Phreakbyte Console"
+        android:label="Phreakbyte"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
