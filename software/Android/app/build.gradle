@@ -1,0 +1,49 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.phreakbyte.console'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.phreakbyte.console'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // Release builds are signed with the debug key so the APK is directly
+    // installable. Swap in your own signingConfig for distribution.
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDirs = ['src/main/extra-assets', "$buildDir/generated/web"]
+}
+
+// Bundle the webapp from ../../Web (single source of truth): copy it, drop the
+// Google Fonts <link>s for bundled local fonts, and inject the BLE bridge.
+tasks.register('prepareWeb', Copy) {
+    from('../../Web') {
+        include '*.html', '*.js'
+        exclude 'remote-session-server.js'
+    }
+    into "$buildDir/generated/web"
+    filesMatching('phreakbyte.html') { f ->
+        f.filter { line ->
+            if (line.contains('fonts.googleapis.com') || line.contains('fonts.gstatic.com')) {
+                return line.contains('rel="stylesheet"') ? '<link rel="stylesheet" href="fonts/fonts.css"><script src="android-bridge.js"></script>' : ''
+            }
+            return line
+        }
+    }
+}
+preBuild.dependsOn 'prepareWeb'
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
