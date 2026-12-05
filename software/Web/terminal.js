@@ -3257,6 +3257,18 @@ function render(){
   typed.textContent = hidden.value;
 }
 
+// The visible cursor is always drawn at the end of the line, so keep the real
+// caret there too. On Android keyboards the caret of this invisible input can
+// stick at index 0, which made typed text come out reversed.
+let composing = false;
+function pinCaret(){
+  if(composing) return;
+  const n = hidden.value.length;
+  if(hidden.selectionStart !== n || hidden.selectionEnd !== n){
+    try{ hidden.setSelectionRange(n, n); }catch(e){}
+  }
+}
+
 async function submit(){
   const line = hidden.value;
   printLines([PROMPT + line], "term-echo");
@@ -3289,30 +3301,34 @@ function initTerminal(){
   ]);
 
   const screen = $("term_screen");
-  if(screen) screen.addEventListener("click", () => hidden.focus());
-  hidden.focus();
+  if(screen) screen.addEventListener("click", () => hidden.focus({preventScroll:true}));
+  hidden.focus({preventScroll:true});
 
-  hidden.addEventListener("input", render);
+  hidden.addEventListener("compositionstart", () => { composing = true; });
+  hidden.addEventListener("compositionend", () => { composing = false; pinCaret(); render(); });
+  hidden.addEventListener("input", () => { pinCaret(); render(); });
+  for(const evn of ["focus","click","select","keyup","beforeinput"]) hidden.addEventListener(evn, pinCaret);
   hidden.addEventListener("keydown", (ev) => {
+    pinCaret();
     if(ev.key === "Enter"){ ev.preventDefault(); submit(); }
     else if(ev.key === "ArrowUp"){
       if(history.length===0) return;
       ev.preventDefault();
       histIdx = Math.max(0, histIdx-1);
       hidden.value = history[histIdx] || "";
-      render();
+      pinCaret(); render();
     } else if(ev.key === "ArrowDown"){
       ev.preventDefault();
       histIdx = Math.min(history.length, histIdx+1);
       hidden.value = history[histIdx] || "";
-      render();
+      pinCaret(); render();
     } else if(ev.key === "Tab"){
       ev.preventDefault();
       const res = complete(hidden.value);
       if(res == null) return;
       if(typeof res === "string"){ hidden.value = res; }
       else { printLines([res.ambiguous.join("  ")], "term-meta"); }
-      render();
+      pinCaret(); render();
     }
   });
 }

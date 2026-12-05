@@ -216,7 +216,7 @@ pre { margin-top:8px; padding:16px; border:1px solid var(--border); border-radiu
 .term-cursor { display:inline-block; width:0.6em; height:1.1em; background:#c9f7d8; margin-left:1px;
   animation:term-blink 1s steps(1) infinite; vertical-align:text-bottom; }
 @keyframes term-blink { 50% { opacity:0; } }
-.term-hidden-input { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+.term-hidden-input { position:absolute; left:0; top:0; width:1px; height:1px; opacity:0; border:0; padding:0; font-size:16px; pointer-events:none; direction:ltr; unicode-bidi:plaintext; }
 .cfgf.wide { width:100%; }
 .cfgf input.badhex { border-color:var(--red); box-shadow:0 0 0 1px var(--red-border); }
 .hexmsg { color:var(--red); font-size:10px; letter-spacing:0; text-transform:none; min-height:0; }
@@ -1404,6 +1404,6 @@ AABBCCDDEEFF</textarea></label>
 <script src="logic.js?v=1"></script>
 <script src="fullcmd.js?v=25"></script>
 <script src="logic_tab.js?v=1"></script>
-<script src="terminal.js?v=19"></script>
+<script src="terminal.js?v=20"></script>
 </body>
 </html>
